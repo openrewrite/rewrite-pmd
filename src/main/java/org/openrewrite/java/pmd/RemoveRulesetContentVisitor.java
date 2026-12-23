@@ -27,17 +27,17 @@ import org.openrewrite.xml.tree.Xml;
 class RemoveRulesetContentVisitor<P> extends RemoveContentVisitor<P> {
 
     RemoveRulesetContentVisitor(Content content) {
-        super(content, false, true);
+        super( content, false, true );
     }
 
     @Override
     public Xml visitTag(Xml.Tag tag, P p) {
-        Xml x = super.visitTag(tag, p);
+        Xml x = super.visitTag( tag, p );
         // Only a `<rule>` this visitor just emptied is collapsed; one already written with an empty body is left be
-        if (x != tag && x instanceof Xml.Tag && "rule".equals(((Xml.Tag) x).getName())) {
+        if (x != tag && x instanceof Xml.Tag && "rule".equals( ((Xml.Tag) x).getName() )) {
             Xml.Tag t = (Xml.Tag) x;
             if (t.getContent() != null && t.getContent().isEmpty()) {
-                return t.withContent(null).withClosing(null);
+                return t.withContent( null ).withClosing( null );
             }
         }
         return x;

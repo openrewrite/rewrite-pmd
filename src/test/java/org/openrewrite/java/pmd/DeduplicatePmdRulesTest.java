@@ -27,180 +27,180 @@ class DeduplicatePmdRulesTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new DeduplicatePmdRules());
+        spec.recipe( new DeduplicatePmdRules() );
     }
 
     @DocumentExample
     @Test
     void deduplicateReferencesKeepingLastPositionAndComments() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-                  <!-- Other rules -->
-                  <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
-                  <!-- More braces -->
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <!-- Other rules -->
-                  <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
-                  <!-- More braces -->
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                                 <!-- Other rules -->
+                                 <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
+                                 <!-- More braces -->
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <!-- Other rules -->
+                                 <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
+                                 <!-- More braces -->
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void preserveOverrideOrderAcrossRulesets() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces">
-                      <properties>
-                          <property name="checkIfStmt" value="false"/>
-                      </properties>
-                  </rule>
-                  <rule ref="mycorp/rules.xml/ControlStatementBraces"/>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces">
-                      <priority>2</priority>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="mycorp/rules.xml/ControlStatementBraces"/>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces">
-                      <priority>2</priority>
-                      <properties>
-                          <property name="checkIfStmt" value="false"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+                                     <properties>
+                                         <property name="checkIfStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                                 <rule ref="mycorp/rules.xml/ControlStatementBraces"/>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+                                     <priority>2</priority>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="mycorp/rules.xml/ControlStatementBraces"/>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+                                     <priority>2</priority>
+                                     <properties>
+                                         <property name="checkIfStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void preserveFirstPropertyValueWithinEachReference() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces">
-                      <properties>
-                          <property name="checkWhileStmt" value="false"/>
-                      </properties>
-                  </rule>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces">
-                      <properties>
-                          <property name="checkIfStmt" value="false"/>
-                          <property name="checkIfStmt" value="true"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces">
-                      <properties>
-                          <property name="checkWhileStmt" value="false"/>
-                          <property name="checkIfStmt" value="false"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+                                     <properties>
+                                         <property name="checkWhileStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+                                     <properties>
+                                         <property name="checkIfStmt" value="false"/>
+                                         <property name="checkIfStmt" value="true"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+                                     <properties>
+                                         <property name="checkWhileStmt" value="false"/>
+                                         <property name="checkIfStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void mergeConfigurationIntoPlainReference() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Use braces">
-                      <priority>2</priority>
-                      <properties>
-                          <property name="checkIfStmt" value="false"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Use braces">
-                      <priority>2</priority>
-                      <properties>
-                          <property name="checkIfStmt" value="false"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Use braces">
+                                     <priority>2</priority>
+                                     <properties>
+                                         <property name="checkIfStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Use braces">
+                                     <priority>2</priority>
+                                     <properties>
+                                         <property name="checkIfStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void mergeExplicitSettingsWithLaterValuesTakingPrecedence() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="First" externalInfoUrl="https://example.org">
-                      <description>First description</description>
-                      <priority>1</priority>
-                      <properties>
-                          <!-- Keep this setting -->
-                          <property name="checkWhileStmt" value="false"/>
-                          <property name="checkIfStmt" value="true"/>
-                      </properties>
-                      <example>if (a) b();</example>
-                  </rule>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Last">
-                      <description>Last description</description>
-                      <priority>2</priority>
-                      <properties>
-                          <!-- Override this setting -->
-                          <property name="checkIfStmt">
-                              <value><![CDATA[false]]></value>
-                          </property>
-                          <property name="checkForStmt" value="false"/>
-                      </properties>
-                      <example>for (;;) break;</example>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Last" externalInfoUrl="https://example.org">
-                      <description>Last description</description>
-                      <priority>2</priority>
-                      <properties>
-                          <!-- Keep this setting -->
-                          <property name="checkWhileStmt" value="false"/>
-                          <!-- Override this setting -->
-                          <property name="checkIfStmt">
-                              <value><![CDATA[false]]></value>
-                          </property>
-                          <property name="checkForStmt" value="false"/>
-                      </properties>
-                      <example>if (a) b();</example>
-                      <example>for (;;) break;</example>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="First" externalInfoUrl="https://example.org">
+                                     <description>First description</description>
+                                     <priority>1</priority>
+                                     <properties>
+                                         <!-- Keep this setting -->
+                                         <property name="checkWhileStmt" value="false"/>
+                                         <property name="checkIfStmt" value="true"/>
+                                     </properties>
+                                     <example>if (a) b();</example>
+                                 </rule>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Last">
+                                     <description>Last description</description>
+                                     <priority>2</priority>
+                                     <properties>
+                                         <!-- Override this setting -->
+                                         <property name="checkIfStmt">
+                                             <value><![CDATA[false]]></value>
+                                         </property>
+                                         <property name="checkForStmt" value="false"/>
+                                     </properties>
+                                     <example>for (;;) break;</example>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces" message="Last" externalInfoUrl="https://example.org">
+                                     <description>Last description</description>
+                                     <priority>2</priority>
+                                     <properties>
+                                         <!-- Keep this setting -->
+                                         <property name="checkWhileStmt" value="false"/>
+                                         <!-- Override this setting -->
+                                         <property name="checkIfStmt">
+                                             <value><![CDATA[false]]></value>
+                                         </property>
+                                         <property name="checkForStmt" value="false"/>
+                                     </properties>
+                                     <example>if (a) b();</example>
+                                     <example>for (;;) break;</example>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
@@ -210,52 +210,52 @@ class DeduplicatePmdRulesTest implements RewriteTest {
         @Test
         void doNotMergeWholeRulesetImportsOrDistinctRules() {
             rewriteRun(
-              xml(
-                """
-                  <ruleset name="custom">
-                      <rule ref="category/java/codestyle.xml">
-                          <exclude name="ControlStatementBraces"/>
-                      </rule>
-                      <rule ref="category/java/codestyle.xml">
-                          <exclude name="UnnecessaryImport"/>
-                      </rule>
-                      <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-                      <rule ref="mycorp/rules.xml/ControlStatementBraces"/>
-                      <rule ref="category/java/codestyle.xml/ControlStatementBraces" name="CustomBraces"/>
-                      <rule name="ControlStatementBraces" class="mycorp.CustomRule"/>
-                  </ruleset>
-                  """
-              )
+                   xml(
+                          """
+                                 <ruleset name="custom">
+                                     <rule ref="category/java/codestyle.xml">
+                                         <exclude name="ControlStatementBraces"/>
+                                     </rule>
+                                     <rule ref="category/java/codestyle.xml">
+                                         <exclude name="UnnecessaryImport"/>
+                                     </rule>
+                                     <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                                     <rule ref="mycorp/rules.xml/ControlStatementBraces"/>
+                                     <rule ref="category/java/codestyle.xml/ControlStatementBraces" name="CustomBraces"/>
+                                     <rule name="ControlStatementBraces" class="mycorp.CustomRule"/>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotChangeNonRulesetXml() {
             rewriteRun(
-              xml(
-                """
-                  <project>
-                      <ruleset>
-                          <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-                          <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-                      </ruleset>
-                  </project>
-                  """
-              )
+                   xml(
+                          """
+                                 <project>
+                                     <ruleset>
+                                         <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                                         <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                                     </ruleset>
+                                 </project>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotChangeXmlWithoutRootElement() {
             rewriteRun(
-              xml("<!-- No root element -->")
+                   xml( "<!-- No root element -->" )
             );
         }
 
         @Test
         void doNotChangeEmptyRuleset() {
             rewriteRun(
-              xml("<ruleset/>")
+                   xml( "<ruleset/>" )
             );
         }
     }

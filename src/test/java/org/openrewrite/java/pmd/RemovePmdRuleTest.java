@@ -27,128 +27,128 @@ class RemovePmdRuleTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new RemovePmdRule("category/java/codestyle.xml/AvoidFinalLocalVariable"));
+        spec.recipe( new RemovePmdRule( "category/java/codestyle.xml/AvoidFinalLocalVariable" ) );
     }
 
     @DocumentExample
     @Test
     void removeRuleReference() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable"/>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable"/>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void removeRuleReferenceWithNestedProperties() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable">
-                      <priority>2</priority>
-                  </rule>
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable">
+                                     <priority>2</priority>
+                                 </rule>
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void removeExclusion() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml">
-                      <exclude name="AvoidFinalLocalVariable"/>
-                      <exclude name="ShortVariable"/>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml">
-                      <exclude name="ShortVariable"/>
-                  </rule>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml">
+                                     <exclude name="AvoidFinalLocalVariable"/>
+                                     <exclude name="ShortVariable"/>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml">
+                                     <exclude name="ShortVariable"/>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void removeEveryReferenceInOneRuleset() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <!-- Local variables are better off final -->
-                  <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable"/>
-                  <rule ref="category/java/codestyle.xml">
-                      <exclude name="AvoidFinalLocalVariable"/>
-                  </rule>
-                  <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable">
-                      <priority>1</priority>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <!-- Local variables are better off final -->
+                                 <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable"/>
+                                 <rule ref="category/java/codestyle.xml">
+                                     <exclude name="AvoidFinalLocalVariable"/>
+                                 </rule>
+                                 <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable">
+                                     <priority>1</priority>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void removeByBareRuleName() {
         rewriteRun(
-          spec -> spec.recipe(new RemovePmdRule("AvoidFinalLocalVariable")),
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="rulesets/java/mine.xml/AvoidFinalLocalVariable"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-              </ruleset>
-              """
-          )
+               spec -> spec.recipe( new RemovePmdRule( "AvoidFinalLocalVariable" ) ),
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="rulesets/java/mine.xml/AvoidFinalLocalVariable"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                             </ruleset>
+                             """
+               )
         );
     }
 
@@ -158,45 +158,45 @@ class RemovePmdRuleTest implements RewriteTest {
         @Test
         void doNotRemoveWhenReferencedFromAnotherRuleset() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="rulesets/java/mine.xml/AvoidFinalLocalVariable"/>
-                      <rule ref="rulesets/java/mine.xml">
-                          <exclude name="AvoidFinalLocalVariable"/>
-                      </rule>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="rulesets/java/mine.xml/AvoidFinalLocalVariable"/>
+                                     <rule ref="rulesets/java/mine.xml">
+                                         <exclude name="AvoidFinalLocalVariable"/>
+                                     </rule>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotChangeXmlWithoutRootElement() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <!-- just a comment, no root element -->
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <!-- just a comment, no root element -->
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotChangeNonRulesetXml() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <project>
-                      <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable"/>
-                  </project>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <project>
+                                     <rule ref="category/java/codestyle.xml/AvoidFinalLocalVariable"/>
+                                 </project>
+                                 """
+                   )
             );
         }
     }

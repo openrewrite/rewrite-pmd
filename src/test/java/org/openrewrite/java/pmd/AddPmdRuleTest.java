@@ -28,83 +28,83 @@ class AddPmdRuleTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new AddPmdRule("category/java/errorprone.xml/EmptyCatchBlock"));
+        spec.recipe( new AddPmdRule( "category/java/errorprone.xml/EmptyCatchBlock" ) );
     }
 
     @DocumentExample
     @Test
     void addRuleReference() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
-                  <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
+                                 <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void addRuleToRulesetWithoutRules() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <description>My rules</description>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <description>My rules</description>
-                  <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <description>My rules</description>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <description>My rules</description>
+                                 <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void enableRuleByRemovingExclusion() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml">
-                      <exclude name="EmptyCatchBlock"/>
-                      <exclude name="MissingSerialVersionUID"/>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml">
-                      <exclude name="MissingSerialVersionUID"/>
-                  </rule>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml">
+                                     <exclude name="EmptyCatchBlock"/>
+                                     <exclude name="MissingSerialVersionUID"/>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml">
+                                     <exclude name="MissingSerialVersionUID"/>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void bareRuleNameIsInvalid() {
-        assertThat(new AddPmdRule("EmptyCatchBlock").validate().isValid()).isFalse();
+        assertThat( new AddPmdRule( "EmptyCatchBlock" ).validate().isValid() ).isFalse();
     }
 
     @Nested
@@ -113,61 +113,61 @@ class AddPmdRuleTest implements RewriteTest {
         @Test
         void doNotChangeRulesetThatAlreadyReferencesRule() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="category/java/errorprone.xml/EmptyCatchBlock">
-                          <priority>2</priority>
-                      </rule>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="category/java/errorprone.xml/EmptyCatchBlock">
+                                         <priority>2</priority>
+                                     </rule>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotChangeRulesetThatReferencesWholeRulesetFile() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="category/java/errorprone.xml">
-                          <exclude name="MissingSerialVersionUID"/>
-                      </rule>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="category/java/errorprone.xml">
+                                         <exclude name="MissingSerialVersionUID"/>
+                                     </rule>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotChangeXmlWithoutRootElement() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <!-- just a comment, no root element -->
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <!-- just a comment, no root element -->
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotChangeNonRulesetXml() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <project>
-                      <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
-                  </project>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <project>
+                                     <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
+                                 </project>
+                                 """
+                   )
             );
         }
     }

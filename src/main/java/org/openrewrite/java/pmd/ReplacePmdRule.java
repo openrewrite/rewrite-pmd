@@ -30,16 +30,16 @@ import org.openrewrite.xml.tree.Xml;
 public class ReplacePmdRule extends Recipe {
 
     @Option(displayName = "Old rule",
-            description = "The rule to replace, either a fully qualified reference such as " +
-                          "`category/java/errorprone.xml/MissingBreakInSwitch` or just the rule name, in which case the " +
-                          "rule is replaced regardless of which ruleset file it is referenced from.",
-            example = "category/java/errorprone.xml/MissingBreakInSwitch")
+           description = "The rule to replace, either a fully qualified reference such as " +
+                  "`category/java/errorprone.xml/MissingBreakInSwitch` or just the rule name, in which case the " +
+                  "rule is replaced regardless of which ruleset file it is referenced from.",
+           example = "category/java/errorprone.xml/MissingBreakInSwitch")
     String oldRule;
 
     @Option(displayName = "New rule",
-            description = "The rule to replace it with. Give a fully qualified reference when the replacement lives in a " +
-                          "different ruleset file; a bare rule name keeps the existing ruleset file.",
-            example = "ImplicitSwitchFallThrough")
+           description = "The rule to replace it with. Give a fully qualified reference when the replacement lives in a " +
+                  "different ruleset file; a bare rule name keeps the existing ruleset file.",
+           example = "ImplicitSwitchFallThrough")
     String newRule;
 
     String displayName = "Replace a PMD rule in a ruleset";
@@ -57,34 +57,34 @@ public class ReplacePmdRule extends Recipe {
             public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
                 // Only PMD rulesets have the `<rule>` and `<exclude>` elements this recipe operates on
                 Xml.Tag root = document.getRoot();
-                return root != null && "ruleset".equals(root.getName()) ? super.visitDocument(document, ctx) : document;
+                return root != null && "ruleset".equals( root.getName() ) ? super.visitDocument( document, ctx ) : document;
             }
 
             @Override
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
-                Xml.Tag t = super.visitTag(tag, ctx);
-                if ("rule".equals(t.getName())) {
-                    String ref = PmdRuleRef.attributeValue(t, "ref");
-                    if (ref != null && PmdRuleRef.matches(ref, oldRule)) {
-                        String rulesetFile = PmdRuleRef.rulesetFile(ref);
-                        String newRef = newRule.indexOf('/') != -1 || rulesetFile == null ?
-                                newRule : rulesetFile + '/' + newRule;
-                        return replaceAttributeValue(t, "ref", ref, newRef);
+                Xml.Tag t = super.visitTag( tag, ctx );
+                if ("rule".equals( t.getName() )) {
+                    String ref = PmdRuleRef.attributeValue( t, "ref" );
+                    if (ref != null && PmdRuleRef.matches( ref, oldRule )) {
+                        String rulesetFile = PmdRuleRef.rulesetFile( ref );
+                        String newRef = newRule.indexOf( '/' ) != -1 || rulesetFile == null ?
+                               newRule : rulesetFile + '/' + newRule;
+                        return replaceAttributeValue( t, "ref", ref, newRef );
                     }
-                } else if ("exclude".equals(t.getName())) {
+                } else if ("exclude".equals( t.getName() )) {
                     // An `<exclude>` names a rule within the ruleset file its enclosing `<rule>` refers to, so it can
                     // only be renamed when the replacement rule lives in that same file. Once the replacement moves
                     // elsewhere the exclusion names a rule that ruleset no longer has, and is dropped.
                     Object parent = getCursor().getParentTreeCursor().getValue();
-                    String name = PmdRuleRef.attributeValue(t, "name");
-                    if (name != null && parent instanceof Xml.Tag && "rule".equals(((Xml.Tag) parent).getName())) {
-                        String rulesetFile = PmdRuleRef.attributeValue((Xml.Tag) parent, "ref");
-                        String newRulesetFile = PmdRuleRef.rulesetFile(newRule);
-                        if (rulesetFile != null && PmdRuleRef.matches(rulesetFile + '/' + name, oldRule)) {
-                            if (newRulesetFile == null || newRulesetFile.equals(rulesetFile)) {
-                                return replaceAttributeValue(t, "name", name, PmdRuleRef.name(newRule));
+                    String name = PmdRuleRef.attributeValue( t, "name" );
+                    if (name != null && parent instanceof Xml.Tag && "rule".equals( ((Xml.Tag) parent).getName() )) {
+                        String rulesetFile = PmdRuleRef.attributeValue( (Xml.Tag) parent, "ref" );
+                        String newRulesetFile = PmdRuleRef.rulesetFile( newRule );
+                        if (rulesetFile != null && PmdRuleRef.matches( rulesetFile + '/' + name, oldRule )) {
+                            if (newRulesetFile == null || newRulesetFile.equals( rulesetFile )) {
+                                return replaceAttributeValue( t, "name", name, PmdRuleRef.name( newRule ) );
                             }
-                            doAfterVisit(new RemoveRulesetContentVisitor<>(t));
+                            doAfterVisit( new RemoveRulesetContentVisitor<>( t ) );
                         }
                     }
                 }
@@ -92,12 +92,12 @@ public class ReplacePmdRule extends Recipe {
             }
 
             private Xml.Tag replaceAttributeValue(Xml.Tag tag, String key, String oldValue, String newValue) {
-                if (oldValue.equals(newValue)) {
+                if (oldValue.equals( newValue )) {
                     return tag;
                 }
-                return tag.withAttributes(ListUtils.map(tag.getAttributes(), attribute ->
-                        key.equals(attribute.getKeyAsString()) ?
-                                attribute.withValue(attribute.getValue().withValue(newValue)) : attribute));
+                return tag.withAttributes( ListUtils.map( tag.getAttributes(), attribute ->
+                       key.equals( attribute.getKeyAsString() ) ?
+                              attribute.withValue( attribute.getValue().withValue( newValue ) ) : attribute ) );
             }
         };
     }

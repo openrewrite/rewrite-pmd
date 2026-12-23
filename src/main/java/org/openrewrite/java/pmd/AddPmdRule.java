@@ -31,10 +31,10 @@ import org.openrewrite.xml.tree.Xml;
 public class AddPmdRule extends Recipe {
 
     @Option(displayName = "Rule",
-            description = "The rule to add, as a fully qualified reference naming both the ruleset file and the rule " +
-                          "within it. A bare rule name is not enough, since PMD resolves a rule through the ruleset " +
-                          "file it lives in.",
-            example = "category/java/errorprone.xml/EmptyCatchBlock")
+           description = "The rule to add, as a fully qualified reference naming both the ruleset file and the rule " +
+                  "within it. A bare rule name is not enough, since PMD resolves a rule through the ruleset " +
+                  "file it lives in.",
+           example = "category/java/errorprone.xml/EmptyCatchBlock")
     String rule;
 
     String displayName = "Add a PMD rule to a ruleset";
@@ -45,9 +45,9 @@ public class AddPmdRule extends Recipe {
 
     @Override
     public Validated<Object> validate() {
-        return super.validate().and(Validated.test("rule",
-                "Must name both a ruleset file and a rule, such as `category/java/errorprone.xml/EmptyCatchBlock`.",
-                rule, r -> r != null && r.indexOf('/') != -1));
+        return super.validate().and( Validated.test( "rule",
+               "Must name both a ruleset file and a rule, such as `category/java/errorprone.xml/EmptyCatchBlock`.",
+               rule, r -> r != null && r.indexOf( '/' ) != -1 ) );
     }
 
     @Override
@@ -57,30 +57,30 @@ public class AddPmdRule extends Recipe {
             public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
                 Xml.Tag root = document.getRoot();
                 // Only PMD rulesets have the `<rule>` elements this recipe operates on
-                if (root == null || !"ruleset".equals(root.getName())) {
+                if (root == null || !"ruleset".equals( root.getName() )) {
                     return document;
                 }
 
-                String rulesetFile = PmdRuleRef.rulesetFile(rule);
-                for (Xml.Tag existing : root.getChildren("rule")) {
-                    String ref = PmdRuleRef.attributeValue(existing, "ref");
-                    if (ref == null || !(ref.equals(rule) || ref.equals(rulesetFile))) {
+                String rulesetFile = PmdRuleRef.rulesetFile( rule );
+                for (Xml.Tag existing : root.getChildren( "rule" )) {
+                    String ref = PmdRuleRef.attributeValue( existing, "ref" );
+                    if (ref == null || !(ref.equals( rule ) || ref.equals( rulesetFile ))) {
                         continue;
                     }
-                    if (ref.equals(rule)) {
+                    if (ref.equals( rule )) {
                         return document;
                     }
                     // The whole ruleset file is referenced, so the rule is already active unless it is excluded
-                    for (Xml.Tag exclude : existing.getChildren("exclude")) {
-                        if (PmdRuleRef.name(rule).equals(PmdRuleRef.attributeValue(exclude, "name"))) {
-                            doAfterVisit(new RemoveRulesetContentVisitor<>(exclude));
+                    for (Xml.Tag exclude : existing.getChildren( "exclude" )) {
+                        if (PmdRuleRef.name( rule ).equals( PmdRuleRef.attributeValue( exclude, "name" ) )) {
+                            doAfterVisit( new RemoveRulesetContentVisitor<>( exclude ) );
                             return document;
                         }
                     }
                     return document;
                 }
 
-                doAfterVisit(new AddToTagVisitor<>(root, Xml.Tag.build("<rule ref=\"" + rule + "\"/>")));
+                doAfterVisit( new AddToTagVisitor<>( root, Xml.Tag.build( "<rule ref=\"" + rule + "\"/>" ) ) );
                 return document;
             }
         };
