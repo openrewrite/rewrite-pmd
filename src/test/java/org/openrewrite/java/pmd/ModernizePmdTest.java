@@ -27,120 +27,120 @@ class ModernizePmdTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.java.pmd")
-          .build()
-          .activateRecipes("org.openrewrite.java.pmd.ModernizePmd"));
+        spec.recipe( Environment.builder()
+               .scanRuntimeClasspath( "org.openrewrite.java.pmd" )
+               .build()
+               .activateRecipes( "org.openrewrite.java.pmd.ModernizePmd" ) );
     }
 
     @DocumentExample
     @Test
     void modernizeRulesetWrittenForPmd6() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom"
-                       xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
-                  <description>Our rules</description>
-                  <rule ref="category/java/bestpractices.xml/UnusedImports"/>
-                  <rule ref="category/java/bestpractices.xml/JUnitTestsShouldIncludeAssert"/>
-                  <rule ref="category/java/design.xml/NcssTypeCount"/>
-                  <rule ref="category/java/design.xml/UseUtilityClass"/>
-                  <rule ref="category/java/errorprone.xml/CloneThrowsCloneNotSupportedException"/>
-                  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom"
-                       xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
-                  <description>Our rules</description>
-                  <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
-                  <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert"/>
-                  <rule ref="category/java/design.xml/NcssCount"/>
-                  <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
-                  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom"
+                                      xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+                                 <description>Our rules</description>
+                                 <rule ref="category/java/bestpractices.xml/UnusedImports"/>
+                                 <rule ref="category/java/bestpractices.xml/JUnitTestsShouldIncludeAssert"/>
+                                 <rule ref="category/java/design.xml/NcssTypeCount"/>
+                                 <rule ref="category/java/design.xml/UseUtilityClass"/>
+                                 <rule ref="category/java/errorprone.xml/CloneThrowsCloneNotSupportedException"/>
+                                 <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom"
+                                      xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+                                 <description>Our rules</description>
+                                 <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
+                                 <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert"/>
+                                 <rule ref="category/java/design.xml/NcssCount"/>
+                                 <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
+                                 <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void modernizeExclusions() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml">
-                      <exclude name="PositionLiteralsFirstInComparisons"/>
-                      <exclude name="DefaultLabelNotLastInSwitchStmt"/>
-                      <exclude name="AvoidReassigningParameters"/>
-                  </rule>
-                  <rule ref="category/java/performance.xml">
-                      <exclude name="SimplifyStartsWith"/>
-                      <exclude name="TooFewBranchesForASwitchStatement"/>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml">
-                      <exclude name="LiteralsFirstInComparisons"/>
-                      <exclude name="DefaultLabelNotLastInSwitch"/>
-                      <exclude name="AvoidReassigningParameters"/>
-                  </rule>
-                  <rule ref="category/java/performance.xml">
-                      <exclude name="TooFewBranchesForSwitch"/>
-                  </rule>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml">
+                                     <exclude name="PositionLiteralsFirstInComparisons"/>
+                                     <exclude name="DefaultLabelNotLastInSwitchStmt"/>
+                                     <exclude name="AvoidReassigningParameters"/>
+                                 </rule>
+                                 <rule ref="category/java/performance.xml">
+                                     <exclude name="SimplifyStartsWith"/>
+                                     <exclude name="TooFewBranchesForASwitchStatement"/>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml">
+                                     <exclude name="LiteralsFirstInComparisons"/>
+                                     <exclude name="DefaultLabelNotLastInSwitch"/>
+                                     <exclude name="AvoidReassigningParameters"/>
+                                 </rule>
+                                 <rule ref="category/java/performance.xml">
+                                     <exclude name="TooFewBranchesForSwitch"/>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void doNotChangeRulesetThatIsAlreadyCurrent() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
-                  <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
-                  <rule ref="category/java/design.xml/NcssCount"/>
-                  <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
-                  <rule ref="category/java/bestpractices.xml">
-                      <exclude name="UnitTestShouldIncludeAssert"/>
-                  </rule>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
+                                 <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
+                                 <rule ref="category/java/design.xml/NcssCount"/>
+                                 <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
+                                 <rule ref="category/java/bestpractices.xml">
+                                     <exclude name="UnitTestShouldIncludeAssert"/>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void doNotChangeRulesThatRequireAJudgementCall() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/VariableNamingConventions"/>
-                  <rule ref="category/java/performance.xml/IntegerInstantiation"/>
-                  <rule ref="category/java/errorprone.xml/AvoidCatchingNPE"/>
-                  <rule ref="category/java/codestyle.xml/GenericsNaming"/>
-                  <rule ref="category/java/design.xml/UseObjectForClearerAPI"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/VariableNamingConventions"/>
+                                 <rule ref="category/java/performance.xml/IntegerInstantiation"/>
+                                 <rule ref="category/java/errorprone.xml/AvoidCatchingNPE"/>
+                                 <rule ref="category/java/codestyle.xml/GenericsNaming"/>
+                                 <rule ref="category/java/design.xml/UseObjectForClearerAPI"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 }

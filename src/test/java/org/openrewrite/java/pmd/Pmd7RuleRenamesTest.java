@@ -28,171 +28,171 @@ class Pmd7RuleRenamesTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.java.pmd")
-          .build()
-          .activateRecipes("org.openrewrite.java.pmd.Pmd7RuleRenames"));
+        spec.recipe( Environment.builder()
+               .scanRuntimeClasspath( "org.openrewrite.java.pmd" )
+               .build()
+               .activateRecipes( "org.openrewrite.java.pmd.Pmd7RuleRenames" ) );
     }
 
     @DocumentExample
     @Test
     void renameRulesThatPmd7Renamed() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom"
-                       xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
-                  <description>Our rules</description>
-                  <rule ref="category/java/bestpractices.xml/JUnit5TestShouldBePackagePrivate"/>
-                  <rule ref="category/java/bestpractices.xml/JUnitTestsShouldIncludeAssert"/>
-                  <rule ref="category/java/bestpractices.xml/SwitchStmtsShouldHaveDefault"/>
-                  <rule ref="category/java/design.xml/UseUtilityClass"/>
-                  <rule ref="category/java/performance.xml/TooFewBranchesForASwitchStatement"/>
-                  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom"
-                       xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
-                  <description>Our rules</description>
-                  <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
-                  <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert"/>
-                  <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch"/>
-                  <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
-                  <rule ref="category/java/performance.xml/TooFewBranchesForSwitch"/>
-                  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom"
+                                      xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+                                 <description>Our rules</description>
+                                 <rule ref="category/java/bestpractices.xml/JUnit5TestShouldBePackagePrivate"/>
+                                 <rule ref="category/java/bestpractices.xml/JUnitTestsShouldIncludeAssert"/>
+                                 <rule ref="category/java/bestpractices.xml/SwitchStmtsShouldHaveDefault"/>
+                                 <rule ref="category/java/design.xml/UseUtilityClass"/>
+                                 <rule ref="category/java/performance.xml/TooFewBranchesForASwitchStatement"/>
+                                 <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom"
+                                      xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+                                 <description>Our rules</description>
+                                 <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
+                                 <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert"/>
+                                 <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch"/>
+                                 <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
+                                 <rule ref="category/java/performance.xml/TooFewBranchesForSwitch"/>
+                                 <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void renameJUnit4RulesToTheirUnitTestNames() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml/JUnit4TestShouldUseAfterAnnotation"/>
-                  <rule ref="category/java/bestpractices.xml/JUnit4TestShouldUseBeforeAnnotation"/>
-                  <rule ref="category/java/bestpractices.xml/JUnit4TestShouldUseTestAnnotation"/>
-                  <rule ref="category/java/bestpractices.xml/JUnitAssertionsShouldIncludeMessage"/>
-                  <rule ref="category/java/bestpractices.xml/JUnitTestContainsTooManyAsserts"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml/UnitTestShouldUseAfterAnnotation"/>
-                  <rule ref="category/java/bestpractices.xml/UnitTestShouldUseBeforeAnnotation"/>
-                  <rule ref="category/java/bestpractices.xml/UnitTestShouldUseTestAnnotation"/>
-                  <rule ref="category/java/bestpractices.xml/UnitTestAssertionsShouldIncludeMessage"/>
-                  <rule ref="category/java/bestpractices.xml/UnitTestContainsTooManyAsserts"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml/JUnit4TestShouldUseAfterAnnotation"/>
+                                 <rule ref="category/java/bestpractices.xml/JUnit4TestShouldUseBeforeAnnotation"/>
+                                 <rule ref="category/java/bestpractices.xml/JUnit4TestShouldUseTestAnnotation"/>
+                                 <rule ref="category/java/bestpractices.xml/JUnitAssertionsShouldIncludeMessage"/>
+                                 <rule ref="category/java/bestpractices.xml/JUnitTestContainsTooManyAsserts"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml/UnitTestShouldUseAfterAnnotation"/>
+                                 <rule ref="category/java/bestpractices.xml/UnitTestShouldUseBeforeAnnotation"/>
+                                 <rule ref="category/java/bestpractices.xml/UnitTestShouldUseTestAnnotation"/>
+                                 <rule ref="category/java/bestpractices.xml/UnitTestAssertionsShouldIncludeMessage"/>
+                                 <rule ref="category/java/bestpractices.xml/UnitTestContainsTooManyAsserts"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void mergeRenamedRuleWithExistingSuccessor() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/design.xml/UseUtilityClass">
-                      <priority>2</priority>
-                  </rule>
-                  <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/design.xml/InstantiableUtilityClass">
-                      <priority>2</priority>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/design.xml/UseUtilityClass">
+                                     <priority>2</priority>
+                                 </rule>
+                                 <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/design.xml/InstantiableUtilityClass">
+                                     <priority>2</priority>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void renameVectorRulesToReplaceJavaUtilVector() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml/ReplaceVectorWithList"/>
-                  <rule ref="category/java/performance.xml/UseArrayListInsteadOfVector"/>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml/ReplaceJavaUtilVector"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml/ReplaceVectorWithList"/>
+                                 <rule ref="category/java/performance.xml/UseArrayListInsteadOfVector"/>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml/ReplaceJavaUtilVector"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void renameExclusions() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml">
-                      <exclude name="DefaultLabelNotLastInSwitchStmt"/>
-                      <exclude name="AvoidReassigningParameters"/>
-                  </rule>
-                  <rule ref="category/java/errorprone.xml">
-                      <exclude name="NonCaseLabelInSwitchStatement"/>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml">
-                      <exclude name="DefaultLabelNotLastInSwitch"/>
-                      <exclude name="AvoidReassigningParameters"/>
-                  </rule>
-                  <rule ref="category/java/errorprone.xml">
-                      <exclude name="NonCaseLabelInSwitch"/>
-                  </rule>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml">
+                                     <exclude name="DefaultLabelNotLastInSwitchStmt"/>
+                                     <exclude name="AvoidReassigningParameters"/>
+                                 </rule>
+                                 <rule ref="category/java/errorprone.xml">
+                                     <exclude name="NonCaseLabelInSwitchStatement"/>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml">
+                                     <exclude name="DefaultLabelNotLastInSwitch"/>
+                                     <exclude name="AvoidReassigningParameters"/>
+                                 </rule>
+                                 <rule ref="category/java/errorprone.xml">
+                                     <exclude name="NonCaseLabelInSwitch"/>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void moveRuleThatChangedCategory() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/design.xml/AvoidCatchingGenericException"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/design.xml/AvoidCatchingGenericException"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
@@ -202,55 +202,55 @@ class Pmd7RuleRenamesTest implements RewriteTest {
         @Test
         void doNotChangeRulesetThatAlreadyUsesTheCurrentNames() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
-                      <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch"/>
-                      <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
-                      <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
-                      <rule ref="category/java/bestpractices.xml">
-                          <exclude name="DefaultLabelNotLastInSwitch"/>
-                      </rule>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
+                                     <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch"/>
+                                     <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
+                                     <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
+                                     <rule ref="category/java/bestpractices.xml">
+                                         <exclude name="DefaultLabelNotLastInSwitch"/>
+                                     </rule>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotAdoptASuccessorRuleThatReportsSomethingElse() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="category/java/errorprone.xml/AvoidCatchingNPE"/>
-                      <rule ref="category/java/errorprone.xml/CheckSkipResult"/>
-                      <rule ref="category/java/codestyle.xml/GenericsNaming"/>
-                      <rule ref="category/java/codestyle.xml/UnnecessaryLocalBeforeReturn"/>
-                      <rule ref="category/java/design.xml/UseObjectForClearerAPI"/>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="category/java/errorprone.xml/AvoidCatchingNPE"/>
+                                     <rule ref="category/java/errorprone.xml/CheckSkipResult"/>
+                                     <rule ref="category/java/codestyle.xml/GenericsNaming"/>
+                                     <rule ref="category/java/codestyle.xml/UnnecessaryLocalBeforeReturn"/>
+                                     <rule ref="category/java/design.xml/UseObjectForClearerAPI"/>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotRenameARuleThatOnlyLooksLikeAPmdRule() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="mycorp/rules.xml/UseUtilityClass"/>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="mycorp/rules.xml/UseUtilityClass"/>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
     }

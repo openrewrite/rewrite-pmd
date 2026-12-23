@@ -28,241 +28,241 @@ class Pmd6to7MigrationTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.java.pmd")
-          .build()
-          .activateRecipes("org.openrewrite.java.pmd.Pmd6to7Migration"));
+        spec.recipe( Environment.builder()
+               .scanRuntimeClasspath( "org.openrewrite.java.pmd" )
+               .build()
+               .activateRecipes( "org.openrewrite.java.pmd.Pmd6to7Migration" ) );
     }
 
     @DocumentExample
     @Test
     void migrateRuleset() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom"
-                       xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
-                  <description>Our rules</description>
-                  <rule ref="category/java/bestpractices.xml/UnusedImports"/>
-                  <rule ref="category/java/errorprone.xml/MissingBreakInSwitch"/>
-                  <rule ref="category/java/design.xml/StdCyclomaticComplexity"/>
-                  <rule ref="category/java/performance.xml/AvoidUsingShortType"/>
-                  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom"
-                       xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
-                  <description>Our rules</description>
-                  <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
-                  <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"/>
-                  <rule ref="category/java/design.xml/CyclomaticComplexity"/>
-                  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom"
+                                      xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+                                 <description>Our rules</description>
+                                 <rule ref="category/java/bestpractices.xml/UnusedImports"/>
+                                 <rule ref="category/java/errorprone.xml/MissingBreakInSwitch"/>
+                                 <rule ref="category/java/design.xml/StdCyclomaticComplexity"/>
+                                 <rule ref="category/java/performance.xml/AvoidUsingShortType"/>
+                                 <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom"
+                                      xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+                                 <description>Our rules</description>
+                                 <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
+                                 <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"/>
+                                 <rule ref="category/java/design.xml/CyclomaticComplexity"/>
+                                 <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void migrateAssertionRules() {
         rewriteRun(
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml/UseAssertNullInsteadOfAssertTrue"/>
-                  <rule ref="category/java/bestpractices.xml/UseAssertSameInsteadOfAssertTrue"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml/SimplifiableTestAssertion"/>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml/UseAssertNullInsteadOfAssertTrue"/>
+                                 <rule ref="category/java/bestpractices.xml/UseAssertSameInsteadOfAssertTrue"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml/SimplifiableTestAssertion"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void migrateAssertionRuleExclusions() {
         rewriteRun(
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml">
-                      <exclude name="UseAssertNullInsteadOfAssertTrue"/>
-                      <exclude name="UseAssertSameInsteadOfAssertTrue"/>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/bestpractices.xml">
-                      <exclude name="SimplifiableTestAssertion"/>
-                      <exclude name="SimplifiableTestAssertion"/>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml">
+                                     <exclude name="UseAssertNullInsteadOfAssertTrue"/>
+                                     <exclude name="UseAssertSameInsteadOfAssertTrue"/>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/bestpractices.xml">
+                                     <exclude name="SimplifiableTestAssertion"/>
+                                     <exclude name="SimplifiableTestAssertion"/>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void migrateExclusions() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/design.xml">
-                      <exclude name="NcssMethodCount"/>
-                      <exclude name="LawOfDemeter"/>
-                  </rule>
-                  <rule ref="category/java/codestyle.xml">
-                      <exclude name="AvoidFinalLocalVariable"/>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/design.xml">
-                      <exclude name="NcssCount"/>
-                      <exclude name="LawOfDemeter"/>
-                  </rule>
-                  <rule ref="category/java/codestyle.xml"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/design.xml">
+                                     <exclude name="NcssMethodCount"/>
+                                     <exclude name="LawOfDemeter"/>
+                                 </rule>
+                                 <rule ref="category/java/codestyle.xml">
+                                     <exclude name="AvoidFinalLocalVariable"/>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/design.xml">
+                                     <exclude name="NcssCount"/>
+                                     <exclude name="LawOfDemeter"/>
+                                 </rule>
+                                 <rule ref="category/java/codestyle.xml"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void migrateRulesReplacedByEmptyControlStatement() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml/EmptyIfStmt"/>
-                  <rule ref="category/java/errorprone.xml/EmptyWhileStmt"/>
-                  <rule ref="category/java/errorprone.xml/EmptyStatementNotInLoop"/>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/EmptyControlStatement"/>
-                  <rule ref="category/java/codestyle.xml/UnnecessarySemicolon"/>
-              </ruleset>
-              """
-          )
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml/EmptyIfStmt"/>
+                                 <rule ref="category/java/errorprone.xml/EmptyWhileStmt"/>
+                                 <rule ref="category/java/errorprone.xml/EmptyStatementNotInLoop"/>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/EmptyControlStatement"/>
+                                 <rule ref="category/java/codestyle.xml/UnnecessarySemicolon"/>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void mergeRulesReplacedByControlStatementBraces() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/IfStmtsMustUseBraces">
-                      <properties>
-                          <property name="checkIfStmt" value="false"/>
-                      </properties>
-                  </rule>
-                  <rule ref="category/java/codestyle.xml/WhileLoopsMustUseBraces"/>
-                  <rule ref="category/java/codestyle.xml/ForLoopsMustUseBraces"/>
-                  <rule ref="category/java/codestyle.xml/IfElseStmtsMustUseBraces"/>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/codestyle.xml/ControlStatementBraces">
-                      <properties>
-                          <property name="checkIfStmt" value="false"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/IfStmtsMustUseBraces">
+                                     <properties>
+                                         <property name="checkIfStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                                 <rule ref="category/java/codestyle.xml/WhileLoopsMustUseBraces"/>
+                                 <rule ref="category/java/codestyle.xml/ForLoopsMustUseBraces"/>
+                                 <rule ref="category/java/codestyle.xml/IfElseStmtsMustUseBraces"/>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+                                     <properties>
+                                         <property name="checkIfStmt" value="false"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void mergePropertiesInDocumentOrderAfterAllReplacements() {
         rewriteRun(
-          xml(
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/design.xml/ExcessiveClassLength">
-                      <properties>
-                          <property name="classReportLevel" value="1000"/>
-                      </properties>
-                  </rule>
-                  <rule ref="category/java/design.xml/NcssTypeCount">
-                      <priority>2</priority>
-                      <properties>
-                          <property name="classReportLevel" value="1500"/>
-                          <property name="methodReportLevel" value="50"/>
-                      </properties>
-                  </rule>
-                  <rule ref="category/java/design.xml/NcssCount">
-                      <properties>
-                          <property name="classReportLevel" value="2000"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <ruleset name="custom">
-                  <rule ref="category/java/design.xml/NcssCount">
-                      <priority>2</priority>
-                      <properties>
-                          <property name="classReportLevel" value="2000"/>
-                          <property name="methodReportLevel" value="50"/>
-                      </properties>
-                  </rule>
-              </ruleset>
-              """
-          )
+               xml(
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/design.xml/ExcessiveClassLength">
+                                     <properties>
+                                         <property name="classReportLevel" value="1000"/>
+                                     </properties>
+                                 </rule>
+                                 <rule ref="category/java/design.xml/NcssTypeCount">
+                                     <priority>2</priority>
+                                     <properties>
+                                         <property name="classReportLevel" value="1500"/>
+                                         <property name="methodReportLevel" value="50"/>
+                                     </properties>
+                                 </rule>
+                                 <rule ref="category/java/design.xml/NcssCount">
+                                     <properties>
+                                         <property name="classReportLevel" value="2000"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <ruleset name="custom">
+                                 <rule ref="category/java/design.xml/NcssCount">
+                                     <priority>2</priority>
+                                     <properties>
+                                         <property name="classReportLevel" value="2000"/>
+                                         <property name="methodReportLevel" value="50"/>
+                                     </properties>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
     @Test
     void removeStaleExclusionWhenReplacementMovesToAnotherRuleset() {
         rewriteRun(
-          spec -> spec.recipe(new ReplacePmdRule(
-            "category/java/errorprone.xml/EmptyIfStmt", "category/java/codestyle.xml/EmptyControlStatement")),
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml">
-                      <exclude name="EmptyIfStmt"/>
-                      <exclude name="EmptyCatchBlock"/>
-                  </rule>
-              </ruleset>
-              """,
-            """
-              <?xml version="1.0"?>
-              <ruleset name="custom">
-                  <rule ref="category/java/errorprone.xml">
-                      <exclude name="EmptyCatchBlock"/>
-                  </rule>
-              </ruleset>
-              """
-          )
+               spec -> spec.recipe( new ReplacePmdRule(
+                      "category/java/errorprone.xml/EmptyIfStmt", "category/java/codestyle.xml/EmptyControlStatement" ) ),
+               //language=xml
+               xml(
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml">
+                                     <exclude name="EmptyIfStmt"/>
+                                     <exclude name="EmptyCatchBlock"/>
+                                 </rule>
+                             </ruleset>
+                             """,
+                      """
+                             <?xml version="1.0"?>
+                             <ruleset name="custom">
+                                 <rule ref="category/java/errorprone.xml">
+                                     <exclude name="EmptyCatchBlock"/>
+                                 </rule>
+                             </ruleset>
+                             """
+               )
         );
     }
 
@@ -272,35 +272,35 @@ class Pmd6to7MigrationTest implements RewriteTest {
         @Test
         void doNotChangeRulesetThatIsAlreadyOnPmd7() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
-                      <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"/>
-                      <rule ref="category/java/design.xml">
-                          <exclude name="NcssCount"/>
-                      </rule>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="category/java/codestyle.xml/UnnecessaryImport"/>
+                                     <rule ref="category/java/errorprone.xml/ImplicitSwitchFallThrough"/>
+                                     <rule ref="category/java/design.xml">
+                                         <exclude name="NcssCount"/>
+                                     </rule>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
         @Test
         void doNotGuessWhenPmdSplitARuleAcrossSeveralSuccessors() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0"?>
-                  <ruleset name="custom">
-                      <rule ref="category/java/codestyle.xml/VariableNamingConventions"/>
-                      <rule ref="category/java/performance.xml/IntegerInstantiation"/>
-                  </ruleset>
-                  """
-              )
+                   //language=xml
+                   xml(
+                          """
+                                 <?xml version="1.0"?>
+                                 <ruleset name="custom">
+                                     <rule ref="category/java/codestyle.xml/VariableNamingConventions"/>
+                                     <rule ref="category/java/performance.xml/IntegerInstantiation"/>
+                                 </ruleset>
+                                 """
+                   )
             );
         }
 
@@ -308,50 +308,50 @@ class Pmd6to7MigrationTest implements RewriteTest {
         void noChanges_on_empty_ruleset() {
             //language=java
             rewriteRun(
-              xml(
-                """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <ruleset name="exampleruleset"
-                         xmlns="http://sourceforge.net"
-                         xmlns:xsi="http://w3.org"
-                         xsi:schemaLocation="http://sourceforge.net https://sourceforge.net">
-                    <description>This is a description</description>
-                </ruleset>
-                """
-              ));
+                   xml(
+                          """
+                                 <?xml version="1.0" encoding="UTF-8"?>
+                                 <ruleset name="exampleruleset"
+                                          xmlns="http://sourceforge.net"
+                                          xmlns:xsi="http://w3.org"
+                                          xsi:schemaLocation="http://sourceforge.net https://sourceforge.net">
+                                     <description>This is a description</description>
+                                 </ruleset>
+                                 """
+                   ) );
         }
 
         @Test
         void preserve_custom_rule() {
             //language=java
             rewriteRun(
-              xml(
-                """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <ruleset name="exampleruleset"
-                         xmlns="http://sourceforge.net"
-                         xmlns:xsi="http://w3.org"
-                         xsi:schemaLocation="http://sourceforge.net https://sourceforge.net">
-                    <description>This is a description</description>
-                    <rule ref="mycorp/MyCustomRule" />
-                </ruleset>
-                """
-              ));
+                   xml(
+                          """
+                                 <?xml version="1.0" encoding="UTF-8"?>
+                                 <ruleset name="exampleruleset"
+                                          xmlns="http://sourceforge.net"
+                                          xmlns:xsi="http://w3.org"
+                                          xsi:schemaLocation="http://sourceforge.net https://sourceforge.net">
+                                     <description>This is a description</description>
+                                     <rule ref="mycorp/MyCustomRule" />
+                                 </ruleset>
+                                 """
+                   ) );
         }
 
         @Test
         void leaveRulesetTagThatIsNotTheDocumentRoot() {
             rewriteRun(
-              xml(
-                """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <configuration>
-                    <ruleset name="notpmd">
-                        <rule ref="category/java/errorprone.xml/DontImportSun" />
-                    </ruleset>
-                </configuration>
-                """
-              ));
+                   xml(
+                          """
+                                 <?xml version="1.0" encoding="UTF-8"?>
+                                 <configuration>
+                                     <ruleset name="notpmd">
+                                         <rule ref="category/java/errorprone.xml/DontImportSun" />
+                                     </ruleset>
+                                 </configuration>
+                                 """
+                   ) );
         }
     }
 }

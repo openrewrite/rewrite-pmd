@@ -35,23 +35,23 @@ final class PmdRuleRef {
      * which is either a fully qualified reference or a bare rule name.
      */
     static boolean matches(String ref, String rule) {
-        return rule.indexOf('/') == -1 ? name(ref).equals(rule) : ref.equals(rule);
+        return rule.indexOf( '/' ) == -1 ? name( ref ).equals( rule ) : ref.equals( rule );
     }
 
     /** The rule name, dropping any ruleset file that precedes it. */
     static String name(String ref) {
-        return ref.substring(ref.lastIndexOf('/') + 1);
+        return ref.substring( ref.lastIndexOf( '/' ) + 1 );
     }
 
     /** The ruleset file a rule lives in, or {@code null} when {@code ref} is a bare rule name. */
     static @Nullable String rulesetFile(String ref) {
-        int lastSlash = ref.lastIndexOf('/');
-        return lastSlash == -1 ? null : ref.substring(0, lastSlash);
+        int lastSlash = ref.lastIndexOf( '/' );
+        return lastSlash == -1 ? null : ref.substring( 0, lastSlash );
     }
 
     static @Nullable String attributeValue(Xml.Tag tag, String key) {
         for (Xml.Attribute attribute : tag.getAttributes()) {
-            if (key.equals(attribute.getKeyAsString())) {
+            if (key.equals( attribute.getKeyAsString() )) {
                 return attribute.getValueAsString();
             }
         }

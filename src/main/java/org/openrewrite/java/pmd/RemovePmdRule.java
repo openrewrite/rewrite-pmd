@@ -29,10 +29,10 @@ import org.openrewrite.xml.tree.Xml;
 public class RemovePmdRule extends Recipe {
 
     @Option(displayName = "Rule",
-            description = "The rule to remove, either a fully qualified reference such as " +
-                          "`category/java/codestyle.xml/AvoidFinalLocalVariable` or just the rule name, in which case " +
-                          "the rule is removed regardless of which ruleset file it is referenced from.",
-            example = "category/java/codestyle.xml/AvoidFinalLocalVariable")
+           description = "The rule to remove, either a fully qualified reference such as " +
+                  "`category/java/codestyle.xml/AvoidFinalLocalVariable` or just the rule name, in which case " +
+                  "the rule is removed regardless of which ruleset file it is referenced from.",
+           example = "category/java/codestyle.xml/AvoidFinalLocalVariable")
     String rule;
 
     String displayName = "Remove a PMD rule from a ruleset";
@@ -48,25 +48,25 @@ public class RemovePmdRule extends Recipe {
             public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
                 // Only PMD rulesets have the `<rule>` and `<exclude>` elements this recipe operates on
                 Xml.Tag root = document.getRoot();
-                return root != null && "ruleset".equals(root.getName()) ? super.visitDocument(document, ctx) : document;
+                return root != null && "ruleset".equals( root.getName() ) ? super.visitDocument( document, ctx ) : document;
             }
 
             @Override
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
-                Xml.Tag t = super.visitTag(tag, ctx);
-                if ("rule".equals(t.getName())) {
-                    String ref = PmdRuleRef.attributeValue(t, "ref");
-                    if (ref != null && PmdRuleRef.matches(ref, rule)) {
-                        doAfterVisit(new RemoveRulesetContentVisitor<>(t));
+                Xml.Tag t = super.visitTag( tag, ctx );
+                if ("rule".equals( t.getName() )) {
+                    String ref = PmdRuleRef.attributeValue( t, "ref" );
+                    if (ref != null && PmdRuleRef.matches( ref, rule )) {
+                        doAfterVisit( new RemoveRulesetContentVisitor<>( t ) );
                     }
-                } else if ("exclude".equals(t.getName())) {
+                } else if ("exclude".equals( t.getName() )) {
                     // An `<exclude>` names a rule within the ruleset file its enclosing `<rule>` refers to
                     Object parent = getCursor().getParentTreeCursor().getValue();
-                    String name = PmdRuleRef.attributeValue(t, "name");
-                    if (name != null && parent instanceof Xml.Tag && "rule".equals(((Xml.Tag) parent).getName())) {
-                        String rulesetFile = PmdRuleRef.attributeValue((Xml.Tag) parent, "ref");
-                        if (rulesetFile != null && PmdRuleRef.matches(rulesetFile + '/' + name, rule)) {
-                            doAfterVisit(new RemoveRulesetContentVisitor<>(t));
+                    String name = PmdRuleRef.attributeValue( t, "name" );
+                    if (name != null && parent instanceof Xml.Tag && "rule".equals( ((Xml.Tag) parent).getName() )) {
+                        String rulesetFile = PmdRuleRef.attributeValue( (Xml.Tag) parent, "ref" );
+                        if (rulesetFile != null && PmdRuleRef.matches( rulesetFile + '/' + name, rule )) {
+                            doAfterVisit( new RemoveRulesetContentVisitor<>( t ) );
                         }
                     }
                 }
